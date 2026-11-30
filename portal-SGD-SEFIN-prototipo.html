@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SGD SEFIN — Prototipo del portal</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{--navy:#1B365D;--navy2:#24476F;--turq:#00A3C8;--cel:#E6F4F8;--txt:#1d2733;--sec:#5b6775;--bor:#dbe3ea;--rojo:#c0392b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);background:#f3f6f9;font-size:14px}
+button{font:inherit;cursor:pointer}
+.stripe{height:6px;background:var(--turq)}
+/* Login */
+#login{min-height:100vh;display:flex;flex-direction:column}
+#login .centro{flex:1;display:flex;align-items:center;justify-content:center;padding:24px}
+.tarjeta{background:#fff;border:1px solid var(--bor);border-radius:14px;padding:28px 32px;width:100%;max-width:380px;text-align:center}
+.tarjeta img{height:84px}
+.tarjeta h1{font-size:20px;margin:10px 0 2px;color:var(--navy)}
+.tarjeta p{margin:0 0 18px;color:var(--sec);font-size:13px}
+.campo{text-align:left;margin-bottom:12px}
+.campo label{display:block;font-size:12px;color:var(--sec);margin-bottom:4px}
+.campo input,.campo select{width:100%;height:38px;border:1px solid var(--bor);border-radius:8px;padding:0 10px;font:inherit}
+.btn{height:36px;padding:0 16px;border-radius:8px;border:none;background:var(--turq);color:#fff;display:inline-flex;align-items:center;gap:6px}
+.btn.full{width:100%;justify-content:center;height:40px;background:var(--navy)}
+.btn.sec{background:#fff;color:var(--navy);border:1px solid var(--bor)}
+.btn.peligro{background:var(--rojo)}
+.nota{font-size:11px;color:#8a96a3;margin-top:12px}
+/* App */
+#app{display:none;min-height:100vh;flex-direction:column}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:8px 18px;background:#fff;color:var(--navy);gap:14px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand b{display:block;font-size:16px}.brand small{display:block;font-size:11px;color:var(--navy2)}
+.der{display:flex;align-items:center;gap:18px}
+.ic{display:flex;gap:6px}
+.ic button{background:none;border:none;color:var(--navy);font-size:20px;padding:6px;border-radius:8px}
+.ic button:hover{background:var(--cel)}
+.chipu{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--navy2);border-left:1px solid var(--bor);padding-left:14px}
+.rol{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--cel);color:var(--navy)}
+.cuerpo{flex:1;display:flex;min-height:0}
+.sb{width:230px;flex-shrink:0;background:var(--navy);color:#fff;padding:10px 0;overflow-y:auto}
+.secc{width:100%;background:none;border:none;color:#fff;text-align:left;padding:9px 18px;display:flex;align-items:center;gap:10px;font-size:14px}
+.secc:hover{background:rgba(255,255,255,.07)}
+.secc .chev{margin-left:auto;transition:transform .2s}
+.grupo.abierto .chev{transform:rotate(90deg)}
+.subs{display:none}
+.grupo.abierto .subs{display:block}
+.sub{width:100%;background:none;border:none;color:#dbe9f2;text-align:left;padding:6px 18px 6px 46px;font-size:13px}
+.sub:hover{color:#fff;background:rgba(255,255,255,.07)}
+.sub.on{background:rgba(255,255,255,.14);color:#fff;border-left:3px solid var(--turq);padding-left:43px}
+.inicio{border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:6px;padding-bottom:6px}
+.mn{flex:1;padding:20px 26px;min-width:0;overflow-y:auto}
+.crumb{font-size:12px;color:#8a96a3}
+.titulo{display:flex;align-items:center;justify-content:space-between;margin:2px 0 14px}
+.titulo h2{font-size:20px;margin:0;color:var(--navy)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.k{background:#fff;border:1px solid var(--bor);border-radius:10px;padding:12px 14px}
+.k .n{font-size:20px;font-weight:600;color:var(--navy)}.k .l{font-size:12px;color:var(--sec)}
+.k i{float:right;font-size:22px;color:var(--turq)}
+.panel{background:#fff;border:1px solid var(--bor);border-radius:10px;padding:14px 16px}
+.barra{display:flex;gap:8px;margin-bottom:10px}
+.barra input{flex:1;height:36px;border:1px solid var(--bor);border-radius:8px;padding:0 10px;font:inherit}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:600;color:var(--sec);font-size:12px;padding:8px 6px;border-bottom:1px solid var(--bor);white-space:nowrap}
+td{padding:8px 6px;border-bottom:1px solid #edf1f5;white-space:nowrap}
+tr:hover td{background:#f8fbfd}
+.acc{display:flex;gap:4px}
+.acc button{background:none;border:none;color:var(--sec);font-size:17px;padding:4px;border-radius:6px}
+.acc button:hover{background:var(--cel);color:var(--navy)}
+.estado{font-size:11px;padding:2px 8px;border-radius:6px;background:#e3f4ea;color:#1e6b3f}
+.estado.alerta{background:#fdeedd;color:#8a4b08}.estado.mal{background:#fbe5e3;color:#922b21}
+.pie-tabla{display:flex;justify-content:space-between;margin-top:10px;color:var(--sec);font-size:12px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 16px}
+.form .campo{margin:0}
+.obl{color:var(--rojo)}
+.calc{background:#f3f6f9;color:#8a96a3}
+.acciones{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.aviso{background:var(--cel);border-radius:8px;padding:10px 12px;color:var(--navy);font-size:13px;margin-bottom:12px;display:flex;gap:8px;align-items:flex-start}
+.ft{display:flex;justify-content:space-between;align-items:center;padding:8px 18px;font-size:12px;background:#fff;color:var(--navy2)}
+.modal-fondo{display:none;position:fixed;inset:0;background:rgba(10,25,45,.45);align-items:center;justify-content:center;z-index:10}
+.modal{background:#fff;border-radius:12px;padding:20px 22px;max-width:420px;width:90%}
+.modal h3{margin:0 0 8px;color:var(--navy)}
+.toast{position:fixed;bottom:56px;right:24px;background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:11}
+.marca-proto{position:fixed;left:50%;transform:translateX(-50%);top:6px;font-size:11px;background:#fff3cd;color:#7a5a00;padding:2px 10px;border-radius:6px;z-index:20}
+</style>
+</head>
+<body>
+<div class="marca-proto">Prototipo · datos de muestra</div>
+
+<!-- ============ INICIO DE SESIÓN ============ -->
+<section id="login">
+  <div class="stripe"></div>
+  <div class="centro">
+    <div class="tarjeta">
+      <img src="data:image/png;base64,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" alt="Escudo de Honduras">
+      <h1>SGD SEFIN</h1>
+      <p>Sistema Gestor de Datos · Secretaría de Finanzas</p>
+      <div class="campo"><label>Usuario</label><input id="lu" value="jperez"></div>
+      <div class="campo"><label>Contraseña</label><input type="password" value="••••••••"></div>
+      <div class="campo"><label>Rol para la demostración</label><select id="lrol"><option>Administrador</option><option>Asistente</option></select></div>
+      <button class="btn full" onclick="entrar()"><i class="ti ti-login"></i> Iniciar sesión</button>
+      <p class="nota">En la versión final el rol se toma de la hoja «usuarios»; aquí se elige solo para probar.</p>
+    </div>
+  </div>
+  <div class="stripe" style="height:4px"></div>
+</section>
+
+<!-- ============ PORTAL ============ -->
+<section id="app">
+  <div class="stripe"></div>
+  <header class="hd">
+    <div class="brand"><img src="data:image/png;base64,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" alt="Escudo de Honduras" style="height:50px"><div><b>SGD SEFIN</b><small>Secretaría de Finanzas · Sistema Gestor de Datos</small></div></div>
+    <div class="der">
+      <svg width="40" height="26" viewBox="0 0 34 22" aria-hidden="true"><g fill="#00A3C8"><polygon points="5,1 6.2,4 9.4,4 6.8,5.9 7.8,9 5,7.1 2.2,9 3.2,5.9 0.6,4 3.8,4"/><polygon points="29,1 30.2,4 33.4,4 30.8,5.9 31.8,9 29,7.1 26.2,9 27.2,5.9 24.6,4 27.8,4"/><polygon points="17,7 18.2,10 21.4,10 18.8,11.9 19.8,15 17,13.1 14.2,15 15.2,11.9 12.6,10 15.8,10"/><polygon points="5,13 6.2,16 9.4,16 6.8,17.9 7.8,21 5,19.1 2.2,21 3.2,17.9 0.6,16 3.8,16"/><polygon points="29,13 30.2,16 33.4,16 30.8,17.9 31.8,21 29,19.1 26.2,21 27.2,17.9 24.6,16 27.8,16"/></g></svg>
+      <div class="ic">
+        <button title="Inicio" onclick="irInicio()"><i class="ti ti-home"></i></button>
+        <button title="Buscar" onclick="toast('Búsqueda general: próximamente')"><i class="ti ti-search"></i></button>
+        <button title="Nuevo pedido" onclick="ir('Pedidos','agregar')"><i class="ti ti-shopping-cart-plus"></i></button>
+        <button title="Facturas pendientes" onclick="ir('Facturas','listar')"><i class="ti ti-file-invoice"></i></button>
+        <button title="Avisos" onclick="toast('2 facturas vencidas o con saldo')"><i class="ti ti-bell"></i></button>
+        <button title="Ayuda" onclick="toast('Manual de usuario: próximamente')"><i class="ti ti-help"></i></button>
+      </div>
+      <div class="chipu"><i class="ti ti-user-circle" style="font-size:20px"></i><div><div id="unom">Juan Pérez</div><span class="rol" id="urol">Administrador</span></div>
+        <div class="ic"><button title="Cerrar sesión" onclick="salir()"><i class="ti ti-logout"></i></button></div></div>
+    </div>
+  </header>
+  <div class="stripe"></div>
+  <div class="cuerpo">
+    <nav class="sb" id="menu"></nav>
+    <main class="mn" id="centro"></main>
+  </div>
+  <div class="stripe" style="height:4px"></div>
+  <footer class="ft"><span><i class="ti ti-star"></i> Gobierno de la República de Honduras · Secretaría de Finanzas</span><span>SGD SEFIN v1.0 · Datos en Google Sheets</span></footer>
+</section>
+
+<div class="modal-fondo" id="modal"><div class="modal"><h3><i class="ti ti-alert-triangle" style="color:var(--rojo)"></i> Confirmar eliminación</h3><p id="mtexto"></p><div class="acciones"><button class="btn sec" onclick="cerrarModal()">Cancelar</button><button class="btn sec" onclick="eliminar('logico')">Marcar como inactivo</button><button class="btn peligro" onclick="eliminar('fisico')">Eliminar</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const MOD={
+ Clientes:{ic:'ti-users',id:'ClienteID',col:['ClienteID','Nombre_RazonSocial','Ciudad','LimiteCredito','Estado'],
+  campos:[['Nombre_RazonSocial','Razón social',1],['RTN_Identidad','RTN / Identidad',1],['Tipo','Tipo'],['Contacto','Contacto'],['Telefono','Teléfono'],['Email','Correo'],['Ciudad','Ciudad'],['Departamento','Departamento'],['Direccion','Dirección'],['LimiteCredito','Límite de crédito']],
+  datos:[['CLI-0001','Distribuidora El Roble','Tegucigalpa','L 50,000.00','Activo'],['CLI-0002','Comercial Valle Verde','San Pedro Sula','L 75,000.00','Activo'],['CLI-0003','Farmacia Salud Total','Comayagüela','L 35,000.00','Activo'],['CLI-0004','Café Montaña Clara','Santa Rosa de Copán','L 40,000.00','Activo'],['CLI-0005','Hotel Bahía Azul','La Ceiba','L 90,000.00','Activo'],['CLI-0006','Ferretería La Central','Choluteca','L 60,000.00','Activo']]},
+ Productos:{ic:'ti-package',id:'ProductoID',col:['ProductoID','SKU','NombreProducto','PrecioVenta','StockActual'],
+  campos:[['SKU','SKU',1],['NombreProducto','Nombre',1],['Categoria','Categoría'],['UnidadMedida','Unidad de medida'],['ProveedorPrincipalID','Proveedor principal'],['CostoUnitario','Costo unitario'],['PrecioVenta','Precio de venta',1],['StockActual','Stock'],['Impuesto','Impuesto (Gravado/Exento)'],['Ubicacion','Ubicación']],
+  datos:[['PROD-0001','PAP-A4-001','Resma papel carta 75 g','L 135.00','120'],['PROD-0002','TON-HP-85A','Tóner compatible HP 85A','L 720.00','35'],['PROD-0003','LAP-14-I5','Computadora portátil 14"','L 15,990.00','8'],['PROD-0004','MOU-WL-01','Mouse inalámbrico','L 350.00','60'],['PROD-0006','SIL-ERG-01','Silla ergonómica ejecutiva','L 3,490.00','18']]},
+ Proveedores:{ic:'ti-truck',id:'ProveedorID',col:['ProveedorID','RazonSocial','Ciudad','CondicionesPago','Moneda'],
+  campos:[['RazonSocial','Razón social',1],['RTN','RTN',1],['Contacto','Contacto'],['Telefono','Teléfono'],['Email','Correo'],['Ciudad','Ciudad'],['CondicionesPago','Condiciones de pago'],['Moneda','Moneda (HNL/USD)']],
+  datos:[['PROV-0001','Suministros Escolares Centro','Tegucigalpa','Crédito 30 días','HNL'],['PROV-0002','Tecnología Integral de Honduras','San Pedro Sula','Crédito 45 días','USD'],['PROV-0003','Muebles Corporativos HN','Tegucigalpa','Crédito 30 días','HNL'],['PROV-0004','Alimentos Selectos S.A.','San Pedro Sula','Contado','HNL']]},
+ Pedidos:{ic:'ti-shopping-cart',id:'PedidoID',col:['PedidoID','FechaPedido','ClienteID','ProductoID','TotalLinea','Estado'],
+  campos:[['ClienteID','Cliente',1],['ProductoID','Producto',1],['Cantidad','Cantidad',1],['PrecioUnitario','Precio unitario (vacío = del producto)'],['Descuento','Descuento %'],['VendedorID','Vendedor'],['FechaEntrega','Fecha de entrega'],['TotalLinea','Total de la línea (calculado)',0,1]],
+  datos:[['PED-0001','2026-01-08','CLI-0001','PROD-0001','L 2,949.75','Entregado'],['PED-0002','2026-01-14','CLI-0002','PROD-0003','L 35,673.69','Entregado'],['PED-0003','2026-01-22','CLI-0005','PROD-0009','L 5,407.88','Entregado'],['PED-0005','2026-02-11','CLI-0015','PROD-0001','L 5,713.20','Facturado']]},
+ Facturas:{ic:'ti-file-invoice',id:'FacturaID',col:['FacturaID','PedidoID','ClienteID','TotalFactura','SaldoPendiente','Estado'],
+  campos:[['PedidoID','Pedido a facturar',1],['FechaEmision','Fecha de emisión'],['MontoPagado','Monto pagado'],['FechaPago','Fecha de pago'],['MetodoPago','Método de pago'],['TotalFactura','Total (calculado del pedido)',0,1]],
+  datos:[['FAC-0001','PED-0001','CLI-0001','L 3,670.80','L 0.00','Pagada'],['FAC-0005','PED-0005','CLI-0015','L 9,204.60','L 4,204.60','Parcial'],['FAC-0008','PED-0008','CLI-0020','L 54,441.69','L 24,441.69','Parcial'],['FAC-0010','PED-0010','CLI-0019','L 6,489.45','L 6,489.45','Vencida']]},
+ Gastos:{ic:'ti-receipt',id:'GastoID',col:['GastoID','Fecha','Categoria','Beneficiario','Total','Estado'],
+  campos:[['Fecha','Fecha',1],['Categoria','Categoría',1],['Descripcion','Descripción',1],['Beneficiario','Beneficiario'],['Documento','Documento'],['Subtotal','Subtotal',1],['Impuesto','Impuesto'],['MetodoPago','Método de pago'],['CentroCosto','Centro de costo']],
+  datos:[['GAS-0001','2026-01-05','Alquiler','Servicios Inmobiliarios Centro','L 25,000.00','Pagado'],['GAS-0002','2026-01-12','Servicios públicos','ENEE','L 7,866.00','Pagado'],['GAS-0007','2026-03-18','Publicidad','Agencia Punto Creativo','L 8,625.00','Pagado'],['GAS-0011','2026-06-03','Transporte','Logística Rápida Nacional','L 7,245.00','Pendiente']]},
+ Compras:{hoja:'ComprasProveedores',ic:'ti-building-warehouse',id:'CompraID',col:['CompraID','FechaCompra','ProveedorID','ProductoID','TotalCompra','Estado'],
+  campos:[['ProveedorID','Proveedor',1],['ProductoID','Producto',1],['Cantidad','Cantidad',1],['CostoUnitario','Costo unitario'],['NumeroFacturaProveedor','Factura del proveedor'],['FechaRecepcion','Fecha de recepción'],['FormaPago','Forma de pago']],
+  datos:[['COM-0001','2026-01-03','PROV-0001','PROD-0001','L 15,870.00','Recibida'],['COM-0002','2026-01-09','PROV-0002','PROD-0003','L 147,200.00','Recibida'],['COM-0005','2026-02-12','PROV-0003','PROD-0006','L 56,350.00','Recibida']]},
+ Usuarios:{hoja:'usuarios',ic:'ti-user-cog',id:'UsuarioID',admin:1,col:['UsuarioID','NombreUsuario','Usuario','Rol','FechaIngreso'],
+  campos:[['NombreUsuario','Nombre completo',1],['CodigoUsuario','Código'],['Usuario','Usuario',1],['Contrasena','Contraseña (mín. 8 caracteres)',1],['Rol','Rol (Administrador/Asistente)',1]],
+  datos:[['USR-0001','Juan Pérez','jperez','Administrador','2026-11-28'],['USR-0002','María la del Barrio','mbarrio','Asistente','2026-11-28']]}
+};
+const ETQ={ClienteID:'ID',Nombre_RazonSocial:'Razón social',LimiteCredito:'Límite de crédito',ProductoID:'Producto',NombreProducto:'Nombre',PrecioVenta:'Precio',StockActual:'Stock',ProveedorID:'Proveedor',RazonSocial:'Razón social',CondicionesPago:'Condiciones',PedidoID:'Pedido',FechaPedido:'Fecha',TotalLinea:'Total',FacturaID:'Factura',TotalFactura:'Total',SaldoPendiente:'Saldo',GastoID:'Gasto',Categoria:'Categoría',CompraID:'Compra',FechaCompra:'Fecha',TotalCompra:'Total',UsuarioID:'ID',NombreUsuario:'Nombre',FechaIngreso:'Ingreso'};
+let ROL='Administrador',act={m:null,op:null},sel=null;
+const puede=op=>ROL==='Administrador'||op==='listar'||op==='agregar'||op==='modificar';
+
+function entrar(){ROL=document.getElementById('lrol').value;document.getElementById('urol').textContent=ROL;document.getElementById('unom').textContent=ROL==='Administrador'?'Juan Pérez':'María la del Barrio';document.getElementById('login').style.display='none';document.getElementById('app').style.display='flex';pintarMenu();irInicio();}
+function salir(){document.getElementById('app').style.display='none';document.getElementById('login').style.display='flex';}
+function pintarMenu(){
+ let h='<div class="inicio"><button class="secc" onclick="irInicio()"><i class="ti ti-layout-dashboard"></i> Inicio</button></div>';
+ Object.keys(MOD).forEach(m=>{const c=MOD[m];if(c.admin&&ROL!=='Administrador')return;
+  const ops=[['listar','Listar'],['agregar','Agregar'],['modificar','Modificar'],['eliminar','Eliminar']].filter(o=>puede(o[0]));
+  h+=`<div class="grupo" id="g-${m}"><button class="secc" onclick="abrir('${m}')"><i class="ti ${c.ic}"></i> ${m} <i class="ti ti-chevron-right chev"></i></button><div class="subs">`+ops.map(o=>`<button class="sub" id="s-${m}-${o[0]}" onclick="ir('${m}','${o[0]}')">${o[1]}</button>`).join('')+'</div></div>';});
+ document.getElementById('menu').innerHTML=h;}
+function abrir(m){document.getElementById('g-'+m).classList.toggle('abierto');}
+function marcar(){document.querySelectorAll('.sub').forEach(b=>b.classList.remove('on'));document.querySelectorAll('.grupo').forEach(g=>g.classList.remove('abierto'));if(act.m){const g=document.getElementById('g-'+act.m);g&&g.classList.add('abierto');const s=document.getElementById(`s-${act.m}-${act.op}`);s&&s.classList.add('on');}}
+function irInicio(){act={m:null,op:null};marcar();
+ document.getElementById('centro').innerHTML=`<div class="crumb">Inicio</div><div class="titulo"><h2>Bienvenido, ${document.getElementById('unom').textContent}</h2></div>
+ <div class="kpi"><div class="k"><i class="ti ti-users"></i><div class="n">20</div><div class="l">Clientes activos</div></div><div class="k"><i class="ti ti-shopping-cart"></i><div class="n">14</div><div class="l">Pedidos del año</div></div><div class="k"><i class="ti ti-cash"></i><div class="n">L 39,864.24</div><div class="l">Saldo por cobrar</div></div><div class="k"><i class="ti ti-alert-circle"></i><div class="n">1</div><div class="l">Facturas vencidas</div></div></div>
+ <div class="panel"><b style="color:var(--navy)">Accesos rápidos</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+ <button class="btn" onclick="ir('Pedidos','agregar')"><i class="ti ti-plus"></i> Nuevo pedido</button><button class="btn" onclick="ir('Facturas','agregar')"><i class="ti ti-file-plus"></i> Facturar pedido</button><button class="btn sec" onclick="ir('Clientes','agregar')"><i class="ti ti-user-plus"></i> Nuevo cliente</button><button class="btn sec" onclick="ir('Gastos','agregar')"><i class="ti ti-receipt"></i> Registrar gasto</button></div></div>`;}
+function ir(m,op){if(!puede(op)){toast('Su rol no permite esta operación');return;}act={m,op};marcar();
+ const c=MOD[m],z=document.getElementById('centro');let h=`<div class="crumb">${m} / ${op[0].toUpperCase()+op.slice(1)}</div>`;
+ if(op==='listar'||op==='eliminar'||(op==='modificar'&&!sel)){
+  const aviso=op==='modificar'?'<div class="aviso"><i class="ti ti-info-circle"></i> Seleccione con el lápiz el registro que desea modificar.</div>':op==='eliminar'?'<div class="aviso"><i class="ti ti-info-circle"></i> Seleccione con la papelera el registro que desea eliminar. Los registros con movimientos solo pueden marcarse como inactivos.</div>':'';
+  h+=`<div class="titulo"><h2>${m}</h2>${puede('agregar')?`<button class="btn" onclick="ir('${m}','agregar')"><i class="ti ti-plus"></i> Nuevo</button>`:''}</div>${aviso}
+  <div class="panel"><div class="barra"><input placeholder="Buscar en ${m.toLowerCase()}…" oninput="filtrar(this.value)"><button class="btn sec"><i class="ti ti-filter"></i> Filtros</button><button class="btn sec"><i class="ti ti-download"></i> Exportar</button></div>
+  <table><thead><tr>${c.col.map(k=>`<th>${ETQ[k]||k}</th>`).join('')}<th>Acciones</th></tr></thead><tbody id="tb">`+
+  c.datos.map((f,i)=>`<tr>${f.map((v,j)=>`<td>${c.col[j]==='Estado'?pill(v):v}</td>`).join('')}<td><span class="acc"><button title="Ver" onclick="toast('Ficha de ${f[0]}')"><i class="ti ti-eye"></i></button>${puede('modificar')?`<button title="Modificar" onclick="editar('${m}',${i})"><i class="ti ti-edit"></i></button>`:''}${puede('eliminar')?`<button title="Eliminar" onclick="confirmar('${m}',${i})"><i class="ti ti-trash"></i></button>`:''}</span></td></tr>`).join('')+
+  `</tbody></table><div class="pie-tabla"><span>Mostrando 1–${c.datos.length} de ${c.datos.length}</span><span><i class="ti ti-chevron-left"></i> 1 <i class="ti ti-chevron-right"></i></span></div></div>`;
+ } else {
+  const edit=op==='modificar';const fila=edit?c.datos[sel]:null;
+  h+=`<div class="titulo"><h2>${edit?'Modificar '+fila[0]:'Agregar en '+m}</h2></div>
+  ${!edit?`<div class="aviso"><i class="ti ti-info-circle"></i> El identificador (${c.id}) se genera automáticamente al guardar.</div>`:''}
+  <div class="panel"><div class="form">`+c.campos.map(f=>`<div class="campo"><label>${f[1]} ${f[2]?'<span class="obl">*</span>':''}</label><input ${f[3]?'class="calc" disabled placeholder="Se calcula al guardar"':''} value="${edit&&c.col.indexOf(f[0])>=0?fila[c.col.indexOf(f[0])]:''}"></div>`).join('')+
+  `</div><div class="acciones"><button class="btn sec" onclick="ir('${m}','listar')">Cancelar</button><button class="btn" onclick="guardar('${m}',${edit})"><i class="ti ti-device-floppy"></i> Guardar</button></div></div>`;
+  sel=null;}
+ z.innerHTML=h;}
+function pill(v){const c=/Vencida|Inactivo|Anulad/.test(v)?'mal':/Parcial|Pendiente|Facturado/.test(v)?'alerta':'';return `<span class="estado ${c}">${v}</span>`;}
+function filtrar(q){q=q.toLowerCase();document.querySelectorAll('#tb tr').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?'':'none');}
+function editar(m,i){sel=i;ir(m,'modificar');}
+let pend=null;
+function confirmar(m,i){pend={m,i};document.getElementById('mtexto').textContent=`¿Desea eliminar el registro ${MOD[m].datos[i][0]}? La eliminación definitiva no se puede deshacer.`;document.getElementById('modal').style.display='flex';}
+function cerrarModal(){document.getElementById('modal').style.display='none';}
+function eliminar(modo){cerrarModal();const c=MOD[pend.m],f=c.datos[pend.i];
+ if(modo==='logico'){const k=c.col.indexOf('Estado');if(k>=0)f[k]='Inactivo';toast(f[0]+' marcado como inactivo');}else{c.datos.splice(pend.i,1);toast(f[0]+' eliminado');}
+ ir(pend.m,'listar');}
+function guardar(m,edit){toast(edit?'Cambios guardados':'Registro agregado');ir(m,'listar');}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200);}
+</script>
+</body>
+</html>
